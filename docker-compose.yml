@@ -1,25 +1,28 @@
-# docker-compose.yml
-version: '3.8'
-
 services:
   backend:
-    build: 
+    build:
       context: ./backend
-      # Since you kept the .dev name, we specify it here! 
-      # (Though usually, we rename it to just "Dockerfile")
       dockerfile: Dockerfile
-    ports:
-      - "3000:3000"
-    # This automatically grabs your local .env file and passes the 
-    # MONGODB_URI, JWT_SECRET, Cloudinary keys etc. into the container!
+    restart: unless-stopped
     env_file:
       - ./backend/.env
+    expose:
+      - "3000"
+    networks:
+      - chatnet
 
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - backend
     ports:
       - "80:80"
-    # Wait, the frontend needs to talk to the backend container! 
-    # How does it know where the backend is in production? 
+    networks:
+      - chatnet
+
+networks:
+  chatnet:
+    driver: bridge

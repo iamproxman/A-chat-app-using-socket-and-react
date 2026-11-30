@@ -21,7 +21,7 @@ app.use(cookieParser()); // Parse cookies
 // Correctly configure CORS
 app.use(
   cors({
-    origin: process.env.NODE_ENV === "development" ? "http://localhost:5173" : "https://real-time-chat-app-with-video-call-using.onrender.com",
+    origin: process.env.NODE_ENV === "development" ? "http://localhost:5173" : process.env.CLIENT_URL,
     credentials: true, // Allow credentials (cookies, headers, etc.)
     methods: ["GET", "POST", "PUT", "DELETE"], // Allow these HTTP methods
     allowedHeaders: ["Content-Type", "Authorization"], // Allow specific headers
@@ -32,6 +32,15 @@ app.use(
 // Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/message", messageRoute);
+
+// Liveness probe used by Docker / load balancer health checks
+app.get("/api/health", (req, res) => {
+  res.status(200).json({
+    status: "ok",
+    uptime: process.uptime(),
+    env: process.env.NODE_ENV,
+  });
+});
 
 if (process.env.NODE_ENV === "production") {
   app.use(express.static(path.join(__dirname, "../frontend/dist")));

@@ -23,3 +23,7 @@ EXPOSE 3000
 
 # Start Command: Use node directly for production instead of nodemon
 CMD ["npm", "start"]
+
+# Health probe: used by Docker and by orchestrators / load balancers
+HEALTHCHECK --interval=30s --timeout=3s --start-period=20s --retries=3 \
+  CMD wget -qO- http://localhost:3000/api/health || exit 1
